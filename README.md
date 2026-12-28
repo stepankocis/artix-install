@@ -32,6 +32,8 @@ You need the Artix **base runit** ISO on one USB stick and the bundle on another
 
 4. Answer the questions: disk, password, bundle passphrase, and the disk name again to confirm.
    Nothing is erased before that last answer, and nothing is asked after it.
+   Expect about an hour: a full rehearsal took 57 minutes on 2026-12-28, in a VM with 8 cores that
+   downloaded everything (6 GB of repo packages, plus the AUR sources).
 5. When it says it's done, remove the sticks and reboot. Log in on tty1 and run `mangod`.
 
 Anything that failed or was skipped is listed at the end and in `/root/artix-install/report.txt`.
@@ -57,8 +59,9 @@ Then sign in again to browsers, Steam, Spotify, Discord, Claude and so on.
 
 ## Known quirks
 
-- On 2026-12-28 these AUR packages didn't build and were reported: `wlrobs` (its source no longer matches the
-  recipe's checksum) and `yambar-git`. `foot-git` needed a newer library, so stable `foot` was installed instead.
+- On 2026-12-28 `wlrobs` didn't build, because its source no longer matches the recipe's checksum. In OBS, use
+  the PipeWire screen capture source instead. `foot-git` and `yambar-git` didn't build either, so the installer
+  used the stable `foot` and `yambar`.
 - `~/.config/mango/autostart.sh` starts a `plasma-polkit-agent` service that doesn't exist, so graphical
   password prompts may not appear.
 
