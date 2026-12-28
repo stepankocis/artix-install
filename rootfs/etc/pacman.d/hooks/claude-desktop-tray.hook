@@ -1,0 +1,11 @@
+# Use the white tray icon even on a light GTK theme (dark status bar)
+[Trigger]
+Operation = Install
+Operation = Upgrade
+Type = Package
+Target = claude-desktop
+
+[Action]
+Description = Making Claude Desktop tray icon white...
+When = PostTransaction
+Exec = /usr/bin/cp -f /usr/lib/claude-desktop/resources/TrayIconLinux-Dark.png /usr/lib/claude-desktop/resources/TrayIconLinux.png

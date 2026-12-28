@@ -1,0 +1,22 @@
+{
+  "uid": 1000,
+  "username": "otep",
+  "power_switching_hubs": {
+    "05e3:0610": "ganged",
+    "05e3:0626": "ganged"
+  },
+  "ports_by_hub": {
+    "05e3:0610": [
+      1,
+      2,
+      3,
+      4
+    ],
+    "05e3:0626": [
+      1,
+      2,
+      3,
+      4
+    ]
+  }
+}

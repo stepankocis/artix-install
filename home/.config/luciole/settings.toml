@@ -1,0 +1,15 @@
+schema_version = 1
+
+[browser]
+always_show_tab_bar = false
+color_scheme = "light"
+corner_radius_scale = 0.0
+directories_first = true
+group_by = "none"
+hidden_last = false
+show_hidden = true
+sidebar_tree = true
+sort_by = "modified"
+sort_descending = true
+time_format = "12h"
+view_mode = "miller"

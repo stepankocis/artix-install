@@ -1,0 +1,3 @@
+# 2016: code strings meant for another shell. 2024: sudo only for reading, files
+# are written as you on purpose. 2013, 2015: word lists and "a && b || c" are fine here.
+disable=SC2016,SC2024,SC2013,SC2015

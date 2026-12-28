@@ -1,0 +1,4 @@
+# Only the verified external keyboard/mouse hub and its USB3 companion.
+# Caffeine runs as the desktop user; no sudoers changes or world-writable devices.
+ACTION=="add|bind", SUBSYSTEM=="usb", DRIVER=="hub", ATTRS{idVendor}=="05e3", ATTRS{idProduct}=="0610", RUN+="/usr/local/libexec/caffeine-usb-permissions %p"
+ACTION=="add|bind", SUBSYSTEM=="usb", DRIVER=="hub", ATTRS{idVendor}=="05e3", ATTRS{idProduct}=="0626", RUN+="/usr/local/libexec/caffeine-usb-permissions %p"

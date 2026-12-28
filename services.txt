@@ -1,0 +1,12 @@
+NetworkManager
+acpid
+bluetoothd
+chrony
+cronie
+cupsd
+iwd
+keyd
+libvirtd
+metalog
+power-profiles-daemon
+virtlogd

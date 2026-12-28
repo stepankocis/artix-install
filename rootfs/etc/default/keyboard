@@ -1,0 +1,9 @@
+# KEYBOARD CONFIGURATION FILE
+
+# Consult the keyboard(5) manual page.
+
+XKBMODEL="pc105"
+XKBLAYOUT="cz"
+XKBVARIANT=""
+XKBOPTIONS="ctrl:nocaps"
+BACKSPACE="guess"

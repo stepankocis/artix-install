@@ -1,0 +1,6 @@
+# circle-to-search settings: one "key = value" per line, # starts a comment.
+# Your rules for Claude go in the "rules" file next to this one.
+
+# Picking another model in the popover regenerates the answer (true, the default),
+# or keeps the conversation and uses the new model from the next follow-up (false).
+regenerate = true

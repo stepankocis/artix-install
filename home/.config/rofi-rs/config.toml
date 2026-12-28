@@ -1,0 +1,46 @@
+# rofi-rs configuration
+# All settings are optional. The values below are the defaults.
+# Colours accept #RRGGBB or #RRGGBBAA.
+
+# Window geometry
+width = 640
+rows = 8
+position = "center"        # center | top | bottom
+padding = 16
+border_width = 1
+radius = 0
+
+# Font (family and size in points)
+#font = "Sans"
+font = "RecMonoLinear Nerd Font Mono"
+font_size = 14.0
+
+# Colours
+background = "#ffffff"
+foreground = "#24292f"
+accent = "#0969da"
+muted = "#57606a"
+selection = "#ddf4ff"
+
+# Behaviour
+icons = true
+descriptions = true
+zen = false 
+fuzzy = true
+history = true
+
+# Terminal argv used for entries with Terminal=true.
+# The first element is the program; the rest is passed before the command.
+terminal = ["foot", "-e"]
+
+[[presets]]
+id = "school"
+name = "School"
+description = "Yandex on tag 1, T3 Code on tag 2, Luciole on tag 3"
+command = ["/home/otep/.config/rofi-rs/scripts/school.sh"]
+
+[[presets]]
+id = "vibe"
+name = "Vibe"
+description = "Foot on tag 3, T3 Code (Beta) on tag 2, Yandex Browser on tag 1, Luciole on tag 4"
+command = ["/home/otep/.config/rofi-rs/scripts/vibe.sh"]

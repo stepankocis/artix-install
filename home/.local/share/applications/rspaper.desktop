@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=rspaper
+Comment=wallpaper manager/setter
+Exec=/home/otep/.cargo/bin/rspaper
+Terminal=false
+Icon=utilities-terminal
+Categories=Utility;

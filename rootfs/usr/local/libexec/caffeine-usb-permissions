@@ -1,0 +1,26 @@
+#!/usr/bin/python3 -I
+"""udev hook: grant the configured user only the selected hub port attributes."""
+import json
+import os
+from pathlib import Path
+import re
+import sys
+
+if os.geteuid() != 0 or len(sys.argv) != 2 or not sys.argv[1].startswith('/devices/'):
+    raise SystemExit('expected one udev device path as root')
+config = json.loads(Path('/etc/caffeine-rs/usb-power.json').read_text())
+uid = int(config['uid'])
+if uid < 1000:
+    raise SystemExit('refusing a system account')
+interface = (Path('/sys') / sys.argv[1].lstrip('/')).resolve()
+if not interface.is_relative_to('/sys/devices') or not re.fullmatch(r'\d+-\d+(?:\.\d+)*:1\.0', interface.name):
+    raise SystemExit('not an external hub interface')
+hub = interface.parent
+pair = ':'.join((hub / name).read_text().strip() for name in ['idVendor', 'idProduct'])
+allowed = config['ports_by_hub'].get(pair, [])
+for port in interface.glob('*-port*'):
+    match = re.fullmatch(r'\d+-\d+(?:\.\d+)*-port(\d+)', port.name)
+    if match and int(match.group(1)) in allowed:
+        attribute = port / 'disable'
+        os.chown(attribute, uid, 0)
+        os.chmod(attribute, 0o644)

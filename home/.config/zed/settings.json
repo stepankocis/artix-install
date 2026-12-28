@@ -1,0 +1,90 @@
+{
+  "show_edit_predictions": true,
+  "edit_predictions": {
+    "open_ai_compatible_api": {
+      "model": "deepseek-flash",
+      "api_url": "https://api.deepseek.com/beta/completions",
+      "prompt_format": "deepseek_coder"
+    },
+    "provider": "zed",
+    "mode": "eager",
+    "ollama": {
+      "api_url": "http://localhost:11434",
+      "model": "qwen2.5-coder:3b-base-q4_K_M",
+      "prompt_format": "qwen",
+      "max_output_tokens": 128
+    }
+  },
+
+  "diff_view_style": "unified",
+  "buffer_font_family": "Maple Mono",
+  "agent_servers": {
+    "opencode": {
+      "default_config_options": {
+        "mode": "plan",
+        "effort": "max",
+        "model": "opencode/union-alpha"
+      },
+      "type": "custom",
+      "command": "opencode",
+          "args": [
+            "acp"
+          ],
+    },
+    "github-copilot-cli": {
+      "default_config_options": {
+        "model": "claude-haiku-4.5"
+      },
+      "type": "registry"
+    },
+    "gemini": {
+      "type": "registry"
+    }
+  },
+  "project_panel": {
+    "dock": "left"
+  },
+  "outline_panel": {
+    "dock": "left"
+  },
+  "collaboration_panel": {
+    "dock": "left"
+  },
+  "agent": {
+    "threads_sidebar": {
+      "position": "right"
+    },
+    "default_model": {
+      "provider": "google",
+      "model": "gemini-3.1-pro-preview",
+      "enable_thinking": true
+    },
+    "dock": "right",
+    "favorite_models": [],
+    "model_parameters": []
+  },
+  "git_panel": {
+    "dock": "left"
+  },
+  "buffer_line_height": "standard",
+  "agent_ui_font_size": 12.0,
+  "relative_line_numbers": "enabled",
+  "disable_ai": false,
+  "icon_theme": {
+    "mode": "light",
+    "light": "JetBrains New UI Icons (Light)",
+    "dark": "Zed (Default)"
+  },
+  "telemetry": {
+    "diagnostics": false,
+    "metrics": false
+  },
+  "vim_mode": true,
+  "ui_font_size": 15.0,
+  "buffer_font_size": 13.0,
+  "theme": {
+    "mode": "light",
+    "light": "Chai Theme Light",
+    "dark": "IBM 5151 Light"
+  }
+}

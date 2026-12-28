@@ -1,0 +1,6 @@
+wallpaper_dir = "/home/otep/Pictures/wallpapers"
+provider = "swaybg"
+mode = "fill"
+walkdir = false
+#post_command = "notify-send '$wallpaper"
+##post_command = "notify-send 'Changed wallpaper' 'to $mode and $wallpaper'"

@@ -1,0 +1,11 @@
+[Trigger]
+Operation = Install
+Operation = Upgrade
+Type = Package
+Target = yandex-browser
+Target = yandex-browser-*
+
+[Action]
+Description = Squaring Yandex Browser UI corners (yandex-square)...
+When = PostTransaction
+Exec = /usr/local/bin/yandex-square apply

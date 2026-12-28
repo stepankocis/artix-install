@@ -1,0 +1,35 @@
+# System files that capture.sh copies into rootfs/ and install.sh puts back.
+# One path or glob per line. This repo is public: no passwords or keys here.
+/etc/hostname
+/etc/hosts
+/etc/locale.conf
+/etc/locale.gen
+/etc/vconsole.conf
+/etc/timezone
+/etc/pacman.conf
+/etc/pacman.d/mirrorlist
+/etc/pacman.d/mirrorlist-arch
+/etc/pacman.d/hooks/*.hook
+/etc/mkinitcpio.conf
+/etc/default/grub
+/etc/default/keyboard
+/etc/X11/xorg.conf.d/00-keyboard.conf
+/etc/environment
+/etc/shells
+/etc/security/limits.conf
+/etc/elogind/logind.conf
+/etc/sudoers
+/etc/sudoers.d/*
+/etc/iwd/iwd.conf
+/etc/NetworkManager/conf.d/iwd.conf
+/etc/libvirt/libvirt.conf
+/etc/libvirt/libvirtd.conf
+/etc/libvirt/qemu.conf
+/etc/acpi/events/power-profile
+/usr/local/bin/power-profile-acpi.sh
+/etc/keyd/default.conf
+/etc/caffeine-rs/usb-power.json
+/etc/udev/rules.d/70-caffeine-usb-power.rules
+/usr/local/libexec/caffeine-usb-permissions
+/usr/local/libexec/caffeine-usb-power
+/usr/local/bin/yandex-square

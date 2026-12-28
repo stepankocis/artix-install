@@ -1,0 +1,18 @@
+# Your own tools: git URL, then how to install it.
+#   cargo:CRATE    cargo install into ~/.cargo/bin
+#   make           make install into /usr
+#   pkgbuild:DIR   makepkg in that folder of the repo
+#   clone:DIR      just clone to that folder under your home
+https://github.com/stepankocis/quickshell-bar.git          clone:.t3/projects/quickshell-bar
+https://github.com/stepankocis/rofi-rs.git                 make
+https://github.com/stepankocis/audio-tray.git              cargo:audio-tray
+https://github.com/stepankocis/caffeinate-rs.git           cargo:caffeine-rs
+https://github.com/stepankocis/clipboard-rs.git            cargo:clipboard-rs
+https://github.com/stepankocis/yandex-tray-rs.git          cargo:yandex-tray-rs
+https://github.com/stepankocis/powerprofilesctl-tray.git   cargo:powerprofilesctl-tray
+https://github.com/stepankocis/kbd-backlight-tray-rs.git   cargo:kbd-backlight-tray
+https://github.com/stepankocis/t3code-tray.git             cargo:t3code-tray
+https://github.com/stepankocis/countdown_class.git         cargo:countdown_class
+https://github.com/stepankocis/rofi-rs-preset-builder.git  cargo:rofi-rs-preset-builder
+https://codeberg.org/0tep/rspaper.git                      cargo:rspaper
+https://github.com/stepankocis/circle-to-search-linux.git  pkgbuild:packaging/arch

@@ -1,0 +1,191 @@
+#!/usr/bin/python3 -I
+"""Whole-hub USB power control for this laptop's external keyboard/mouse hub.
+
+No user-supplied paths or device IDs are accepted. stdin commands: off, on, quit.
+EOF, SIGTERM and SIGINT restore all ports changed by this process.
+"""
+import json
+import os
+from pathlib import Path
+import re
+import signal
+import subprocess
+import sys
+import time
+
+USB = Path('/sys/bus/usb/devices')
+TARGETS = {('5253', '1020'): 'MCHOSE mouse', ('3151', '502d'): 'Akko keyboard'}
+HUB2 = ('05e3', '0610')
+HUB3 = ('05e3', '0626')
+CONFIG = Path('/etc/caffeine-rs/usb-power.json')
+
+
+def read(path):
+    return path.read_text().strip()
+
+
+def identity(device):
+    return read(device / 'idVendor'), read(device / 'idProduct')
+
+
+def power_switching(hub):
+    if os.geteuid() != 0:
+        config = json.loads(CONFIG.read_text())
+        mode = config.get('power_switching_hubs', {}).get(':'.join(identity(hub)))
+        if mode not in ('individual', 'ganged'):
+            raise RuntimeError('hub has not been verified for whole-hub power switching')
+        return mode
+    bus, device = int(read(hub / 'busnum')), int(read(hub / 'devnum'))
+    result = subprocess.run(['/usr/bin/lsusb', '-v', '-s', f'{bus:03}:{device:03}'],
+                            capture_output=True, text=True, timeout=4, check=True)
+    descriptor = re.search(r'wHubCharacteristics?\s+0x([0-9a-fA-F]+)', result.stdout)
+    if not descriptor:
+        raise RuntimeError(f'could not read power-switching descriptor for hub {hub.name}: {result.stderr.strip()}')
+    characteristic = int(descriptor.group(1), 16)
+    mode = characteristic & 3
+    if mode == 0:
+        return 'ganged'
+    if mode == 1:
+        return 'individual'
+    raise RuntimeError(f'hub {hub.name} reports no switchable USB power (0x{characteristic:04x}); whole-hub power-off is unsupported')
+
+
+def discover(check_capabilities=True):
+    hubs = set()
+    devices = []
+    for device in USB.iterdir():
+        if not re.fullmatch(r'\d+-\d+(?:\.\d+)+', device.name):
+            continue
+        try:
+            pair = identity(device)
+        except FileNotFoundError:
+            continue
+        if pair not in TARGETS:
+            continue
+        hub_name, _ = device.name.rsplit('.', 1)
+        if identity(USB / hub_name) != HUB2:
+            raise RuntimeError(f'{TARGETS[pair]} is not on the expected external Genesys hub')
+        interfaces = list(USB.glob(device.name + ':*'))
+        if not interfaces or any(read(interface / 'bInterfaceClass') != '03' for interface in interfaces):
+            raise RuntimeError('refusing a target device that is not exclusively HID')
+        hubs.add(hub_name)
+        devices.append(device.name)
+    if not hubs:
+        raise RuntimeError('external keyboard/mouse hub not found')
+    for hub_name in list(hubs):
+        for port in (USB / f'{hub_name}:1.0').glob('*-port*'):
+            peer = port / 'peer'
+            if peer.exists():
+                peer_dir = peer.resolve()
+                match = re.fullmatch(r'(\d+-\d+(?:\.\d+)*)-port\d+', peer_dir.name)
+                if not match or identity(USB / match.group(1)) != HUB3:
+                    raise RuntimeError('unexpected USB3 companion hub')
+                hubs.add(match.group(1))
+    ports = []
+    for hub_name in sorted(hubs):
+        hub = USB / hub_name
+        # The user's USB NVMe drive is on a different controller. Refuse future
+        # storage attached to this hub instead of cutting power during writes.
+        if any(read(path) == '08' for path in USB.glob(hub_name + '.*:*/bInterfaceClass')):
+            raise RuntimeError('refusing to power off a hub with USB storage attached')
+        if check_capabilities:
+            power_switching(hub)
+        controls = sorted((USB / f'{hub_name}:1.0').glob('*-port*/disable'))
+        if not controls:
+            raise RuntimeError(f'kernel power controls missing for hub {hub_name}')
+        for path in controls:
+            if not os.access(path, os.W_OK):
+                raise RuntimeError('USB hub permissions are not installed for this user')
+        ports.extend(controls)
+    return ports, devices
+
+
+class Guard:
+    def __init__(self):
+        self.changed = []
+
+    def off(self):
+        if self.changed:
+            return
+        ports, _ = discover()
+        originals = [(path, read(path)) for path in ports]
+        if any(value != '0' for _, value in originals):
+            raise RuntimeError('a port on the external hub was already disabled')
+        self.changed = originals
+        try:
+            for path, _ in originals:
+                if read(path) != '1':
+                    path.write_text('1\n')
+        except BaseException:
+            self.restore()
+            raise
+
+    def restore(self):
+        failed = []
+        for path, original in reversed(self.changed):
+            try:
+                path.write_text(original + '\n')
+            except FileNotFoundError:
+                pass  # The whole hub was unplugged; it comes back powered by default.
+            except OSError as error:
+                failed.append((path, original))
+                print(f'USB restore failed: {error}', file=sys.stderr, flush=True)
+        self.changed = list(reversed(failed))
+        if failed:
+            raise RuntimeError('could not restore all keyboard/mouse ports')
+
+
+def terminate(_signum, _frame):
+    raise SystemExit(0)
+
+
+def main():
+    signal.signal(signal.SIGTERM, terminate)
+    signal.signal(signal.SIGINT, terminate)
+    if sys.argv[1:] == ['--probe']:
+        ports, devices = discover()
+        print(json.dumps({'devices': devices, 'ports': [str(p) for p in ports], 'whole_hub_power_switching': True}))
+        return
+    if sys.argv[1:] == ['--test']:
+        ports, devices = discover()
+        guard = Guard()
+        try:
+            guard.off()
+            time.sleep(2)
+            disconnected = [name for name in devices if not (USB / name).exists()]
+            print(json.dumps({'disabled_ports': [str(p) for p in ports], 'disconnected_devices': disconnected}), flush=True)
+        finally:
+            guard.restore()
+        time.sleep(2)
+        print(json.dumps({'restored_devices': [name for name in devices if (USB / name).exists()]}))
+        return
+    if sys.argv[1:]:
+        raise RuntimeError('no arguments are allowed')
+    discover()  # Validate hardware before advertising that the option is available.
+    guard = Guard()
+    print('READY', flush=True)
+    try:
+        for line in sys.stdin:
+            command = line.strip()
+            try:
+                if command == 'off':
+                    guard.off()
+                elif command in ('on', 'quit'):
+                    guard.restore()
+                else:
+                    raise RuntimeError('unknown command')
+                print('OK ' + command, flush=True)
+                if command == 'quit':
+                    return
+            except Exception as error:
+                print('ERROR ' + str(error).replace('\n', ' '), flush=True)
+    finally:
+        guard.restore()
+
+
+if __name__ == '__main__':
+    try:
+        main()
+    except Exception as error:
+        print('ERROR ' + str(error).replace('\n', ' '), flush=True)
+        sys.exit(1)

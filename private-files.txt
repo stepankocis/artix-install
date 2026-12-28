@@ -1,0 +1,20 @@
+# What "capture.sh --private FILE" puts in the encrypted bundle. Never in this repo.
+# Paths or globs; missing ones are skipped.
+/home/otep/.ssh
+/home/otep/.gnupg
+/home/otep/.gitconfig
+/home/otep/.git-credentials
+/home/otep/.zsh_history
+/home/otep/.config/hyfetch.json
+/home/otep/.config/countdown_class
+/home/otep/.config/obs-studio
+/home/otep/.config/qBittorrent
+/home/otep/.config/strawberry
+/home/otep/.local/share/icons/Deepin2022-Light
+/home/otep/Pictures/wallpapers
+/home/otep/Pictures/mei.jpg
+# Packet Tracer can only be downloaded with a Cisco login, so keep the built package.
+/home/otep/.cache/paru/clone/packettracer/packettracer-*.pkg.tar.zst
+/var/lib/iwd/*.psk
+/var/lib/iwd/*.8021x
+/etc/NetworkManager/system-connections/*
